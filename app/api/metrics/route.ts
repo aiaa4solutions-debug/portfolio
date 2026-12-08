@@ -3,8 +3,10 @@ import { connection } from 'next/server';
 import { MarketHub, marketHub } from '@/lib/market/hub';
 import type { Trade } from '@/lib/market/types';
 
-// Maximum lifetime of one SSE connection on Vercel. The client reconnects on its
-// own (EventSource), so a short value is fine and works on every plan.
+// Maximum lifetime of one SSE connection on Vercel. Netlify ignores this export and
+// applies the function duration limit of its own runtime and plan . Either way, 
+//the client reconnects on its own (EventSource),
+// so a short lifetime is fine.
 export const maxDuration = 60;
 
 const KEEPALIVE_MS = 15_000;
