@@ -606,7 +606,7 @@ function Dashboard({
         ))}
 
         <p className="mt-3 font-mono text-xs text-muted-foreground">
-          {stream.totalCount}
+          {stream.totalCount}{" "}
           <Translated text={"events received"} />
         </p>
       </div>
