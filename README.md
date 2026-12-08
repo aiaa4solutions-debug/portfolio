@@ -138,18 +138,25 @@ check, unit tests, then the Playwright suite against a production build. The wor
 
 ## Deployment
 
-Ready to deploy on [Vercel](https://vercel.com): push to a Git repository and import the
-project, or run `vercel` from the project root.
+The site is deployed on [Netlify](https://www.netlify.com) from the `main` branch with
+its native Next.js runtime (see `netlify.toml`). Keep that runtime enabled: the app
+uses dynamic route handlers and SSE, so it must not be deployed as a static export.
+[Operations](docs/operations.md) lists the checks, settings and rollback steps.
 
-Before going live, update the `SITE_URL` constant in `app/layout.tsx`, the `SITE_URL`
-constant in `app/sitemap.ts` and the URL in `app/robots.ts` to match the production domain.
+The site origin is defined once, in `site.url` in `lib/seo.ts`. Metadata, the sitemap,
+`robots.txt`, structured data and social images all read it. To use another domain,
+update that constant (see `docs/project-impact.md`) and the URLs in `e2e/seo.spec.ts`.
 
 Notes on the BTC demo in production:
 
 - The hub lives in the server process, so each serverless instance has its own hub and
-  each SSE connection is capped by `maxDuration` (60 seconds in the route). The browser
-  reconnects on its own. For a large audience, move the hub to a small long-running Node
-  service and keep the route as a relay.
+  each SSE connection is capped by the hosting runtime's function duration. The
+  `maxDuration` export in `app/api/metrics/route.ts` (60 seconds) is a Vercel setting
+  that Netlify ignores. The browser reconnects on its own, but after a deployment,
+  open the demo and watch the "Client reconnects" metric: if it climbs much faster
+  than expected, the connections are being cut too early for the current plan or
+  runtime. For a large audience, move the hub to a small long-running Node service and
+  keep the route as a relay.
 - Some exchanges refuse connections from some countries, including from some hosting
   regions. Choose a function region that is not restricted, or set `BINANCE_WS_URL`. When
   no exchange answers, `auto` mode switches to clearly labeled simulated data.
